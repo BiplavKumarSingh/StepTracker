@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="bg">#F4F6FA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text">#1B1F2A</color>
+    <color name="text_sub">#7A8194</color>
+    <color name="primary">#00B386</color>
+    <color name="primary_soft">#D9F5EC</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="track">#E6EAF0</color>
+    <color name="icon_bg">#00B386</color>
     <color name="widget_bg">#F2FFFFFF</color>
     <color name="widget_text">#222222</color>
     <color name="widget_sub">#666666</color>
-    <color name="icon_bg">#4CAF50</color>
 </resources>

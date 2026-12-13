@@ -39,6 +39,10 @@ class StepTracker(context: Context) {
         get() = prefs.getInt("theme", 0)
         set(v) = prefs.edit().putInt("theme", v).apply()
 
+    var liveNotif: Boolean
+        get() = prefs.getBoolean("live", false)
+        set(v) = prefs.edit().putBoolean("live", v).apply()
+
     // Walk session state
     val sessionActive: Boolean get() = prefs.getBoolean("sActive", false)
     val sessionStart: Long get() = prefs.getLong("sStart", 0)
@@ -139,6 +143,12 @@ class StepTracker(context: Context) {
         var n = 0
         while (!d.isAfter(today)) { if (dayTotal(d, current) >= goal) n++; d = d.plusDays(1) }
         return n
+    }
+
+    fun bestDay(current: Long): Long {
+        val saved = prefs.all.filterKeys { it.startsWith("day:") }
+            .values.filterIsInstance<Long>().maxOrNull() ?: 0L
+        return maxOf(saved, todayTotal(current))
     }
 
     fun avg7(current: Long) = last7(current).sumOf { it.second } / 7

@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.*
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.content.ContextCompat
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -14,10 +15,9 @@ class MonthCalendarView(ctx: Context) : View(ctx) {
     var stepsFor: (LocalDate) -> Long = { 0L }
     var onDayTap: ((LocalDate, Long) -> Unit)? = null
 
-    private val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-        Configuration.UI_MODE_NIGHT_YES
-    private val textColor = if (night) Color.WHITE else Color.parseColor("#222222")
-    private val emptyColor = if (night) Color.parseColor("#2C2C2C") else Color.parseColor("#EEEEEE")
+    private val textColor = ContextCompat.getColor(ctx, R.color.text)
+    private val emptyColor = ContextCompat.getColor(ctx, R.color.track)
+    private val primary = ContextCompat.getColor(ctx, R.color.primary)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val num = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 30f; textAlign = Paint.Align.CENTER }
@@ -47,8 +47,8 @@ class MonthCalendarView(ctx: Context) : View(ctx) {
 
             fill.color = when {
                 date.isAfter(today) || steps <= 0 -> emptyColor
-                steps >= goal -> 0xFF4CAF50.toInt()
-                else -> Color.argb(70 + (130 * steps / goal).toInt(), 76, 175, 80)
+                steps >= goal -> primary
+                else -> Color.argb(70 + (130 * steps / goal).toInt(), Color.red(primary), Color.green(primary), Color.blue(primary))
             }
             val r = RectF(col * cw + 4, headerH + row * ch + 4, (col + 1) * cw - 4, headerH + (row + 1) * ch - 4)
             c.drawRoundRect(r, 12f, 12f, fill)
