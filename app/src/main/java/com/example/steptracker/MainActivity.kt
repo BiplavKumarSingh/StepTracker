@@ -73,7 +73,12 @@ class MainActivity : AppCompatActivity() {
     private val tabLabels = mutableListOf<TextView>()
 
     private val permissions = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()) { }
+        ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result[Manifest.permission.ACTIVITY_RECOGNITION] == false) {
+            Toast.makeText(this, "Allow Physical activity permission to count steps",
+                Toast.LENGTH_LONG).show()
+        }
+    }
 
     private val exporter = registerForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -90,8 +95,9 @@ class MainActivity : AppCompatActivity() {
             if (tracker.sessionActive) {
                 val elapsed = System.currentTimeMillis() - tracker.sessionStart
                 timerText.text = "${duration(elapsed)}  ·  $shownSessionSteps steps"
-                if (++tick % 5 == 0) StepSensor.readOnce(this@MainActivity) { refresh(it) }
             }
+            if (tracker.isRunning && ++tick % 5 == 0)
+                StepSensor.readOnce(this@MainActivity) { refresh(it) }
             handler.postDelayed(this, 1000)
         }
     }
@@ -427,6 +433,10 @@ class MainActivity : AppCompatActivity() {
         selectTab(b?.getInt("tab") ?: 0)
 
         toggle.setOnClickListener {
+            if (!hasActivityRecognitionPermission()) {
+                requestActivityRecognitionPermission()
+                return@setOnClickListener
+            }
             StepSensor.readOnce(this) { current ->
                 if (tracker.isRunning) {
                     tracker.pause(current)
@@ -442,6 +452,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         sessionBtn.setOnClickListener {
+            if (!hasActivityRecognitionPermission()) {
+                requestActivityRecognitionPermission()
+                return@setOnClickListener
+            }
             StepSensor.readOnce(this) { current ->
                 if (tracker.sessionActive) {
                     tracker.endSession(current)?.let {
@@ -469,6 +483,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun startLive() =
         ContextCompat.startForegroundService(this, Intent(this, StepService::class.java))
+
+    private fun hasActivityRecognitionPermission() =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun requestActivityRecognitionPermission() {
+        permissions.launch(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION))
+    }
 
     override fun onResume() {
         super.onResume()
